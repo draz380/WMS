@@ -1,0 +1,1683 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>خزائن WMS | نظام إدارة المخازن والمستودعات التجارية المتكامل</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Custom Tailwind Styling & Themes -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                navy: "#0F172A", // أزرق غامق كحلي أنيق
+                navyLight: "#1E293B",
+                brown: "#78350F", // بني دافئ
+                brownLight: "#92400E",
+                amber: "#D97706", // ذهبي/برتقالي دافئ
+                amberLight: "#F59E0B",
+                cream: "#FFFBEB", // خلفية دافئة ناعمة
+                cardBg: "#FFFFFF",
+              },
+            },
+            fontFamily: {
+              cairo: ["Cairo", "sans-serif"],
+              tajawal: ["Tajawal", "sans-serif"],
+            },
+            boxShadow: {
+              "soft-xl":
+                "0 20px 40px -15px rgba(120, 53, 15, 0.08), 0 10px 20px -10px rgba(15, 23, 42, 0.05)",
+              "soft-hover": "0 25px 50px -12px rgba(217, 119, 6, 0.25)",
+              glow: "0 0 25px rgba(245, 158, 11, 0.35)",
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      body {
+        font-family: "Cairo", sans-serif;
+        background-color: #fdfbf7;
+        color: #0f172a;
+        overflow-x: hidden;
+      }
+
+      /* Gradient animations and utility styles */
+      .bg-festive-gradient {
+        background: linear-gradient(
+          135deg,
+          #0f172a 0%,
+          #1e293b 40%,
+          #451a03 100%
+        );
+      }
+
+      .bg-warm-gold {
+        background: linear-gradient(
+          135deg,
+          #d97706 0%,
+          #b45309 50%,
+          #78350f 100%
+        );
+      }
+
+      .bg-card-gradient {
+        background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+      }
+
+      /* Smooth pulse for barcode scanning simulation */
+      @keyframes scanline {
+        0% {
+          top: 0%;
+          opacity: 0.8;
+        }
+        50% {
+          opacity: 1;
+        }
+        100% {
+          top: 90%;
+          opacity: 0.8;
+        }
+      }
+
+      .scan-line {
+        position: absolute;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          #f59e0b,
+          #ef4444,
+          #f59e0b,
+          transparent
+        );
+        box-shadow: 0 0 10px #f59e0b;
+        animation: scanline 3s infinite ease-in-out;
+      }
+
+      /* Float animation */
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+      .animate-float {
+        animation: float 4s ease-in-out infinite;
+      }
+    </style>
+  </head>
+  <body class="antialiased">
+    <!-- 1. Header / Navbar -->
+    <header
+      class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-amber-100 shadow-sm transition-all duration-300"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
+          <!-- Logo -->
+          <div class="flex items-center gap-3">
+            <div
+              class="w-12 h-12 rounded-2xl bg-warm-gold flex items-center justify-center text-white text-2xl shadow-md transform hover:rotate-6 transition-transform"
+            >
+              <i class="fa-solid fa-boxes-stacked"></i>
+            </div>
+            <div>
+              <span class="text-2xl font-black tracking-tight text-brand-navy"
+                >خَــــزَائِــن
+                <span
+                  class="text-brand-amber text-sm font-bold bg-amber-100 px-2 py-0.5 rounded-full"
+                  >WMS</span
+                ></span
+              >
+              <p
+                class="text-[10px] text-brand-brown font-semibold tracking-wider"
+              >
+                نظام إدارة المخازن التجارية
+              </p>
+            </div>
+          </div>
+
+          <!-- Desktop Navigation Links -->
+          <nav
+            class="hidden lg:flex items-center gap-8 font-semibold text-slate-700"
+          >
+            <a
+              href="#about"
+              class="hover:text-brand-amber transition-colors flex items-center gap-1"
+            >
+              <i class="fa-solid fa-circle-info text-xs text-brand-amber"></i>
+              عن المنصة
+            </a>
+            <a
+              href="#modules"
+              class="hover:text-brand-amber transition-colors flex items-center gap-1"
+            >
+              <i class="fa-solid fa-cubes text-xs text-brand-amber"></i> الوحدات
+              والنظام
+            </a>
+            <a
+              href="#merchants"
+              class="hover:text-brand-amber transition-colors flex items-center gap-1"
+            >
+              <i class="fa-solid fa-store text-xs text-brand-amber"></i> التجار
+              المميزون
+            </a>
+            <a
+              href="#pricing"
+              class="hover:text-brand-amber transition-colors flex items-center gap-1"
+            >
+              <i class="fa-solid fa-tags text-xs text-brand-amber"></i> الباقات
+            </a>
+            <a
+              href="#offers"
+              class="hover:text-brand-amber transition-colors flex items-center gap-1"
+            >
+              <i class="fa-solid fa-gift text-xs text-brand-amber"></i> العروض
+            </a>
+            <a
+              href="#news"
+              class="hover:text-brand-amber transition-colors flex items-center gap-1"
+            >
+              <i class="fa-solid fa-bullhorn text-xs text-brand-amber"></i>
+              التحديثات
+            </a>
+          </nav>
+
+          <!-- CTA Button & Mobile Toggle -->
+          <div class="flex items-center gap-3">
+            <a
+              href="authentication_system.html"
+              class="hidden sm:inline-flex items-center gap-2 bg-warm-gold hover:opacity-95 text-white font-bold px-6 py-3 rounded-xl shadow-lg hover:shadow-glow transition-all transform hover:-translate-y-0.5"
+            >
+              <i class="fa-solid fa-calendar-check"></i>
+              <span>تسجيل الدخول</span>
+            </a>
+            
+
+            <!-- Mobile Menu Button -->
+            <button
+              id="mobile-menu-btn"
+              class="lg:hidden p-2 text-slate-700 hover:text-brand-amber focus:outline-none"
+            >
+              <i class="fa-solid fa-bars text-2xl"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Menu -->
+      <div
+        id="mobile-menu"
+        class="hidden lg:hidden bg-white border-b border-amber-100 px-4 pt-2 pb-6 space-y-3"
+      >
+        <a
+          href="#about"
+          class="block px-3 py-2 rounded-lg text-slate-700 hover:bg-amber-50 hover:text-brand-amber font-medium"
+          >عن المنصة</a
+        >
+        <a
+          href="#modules"
+          class="block px-3 py-2 rounded-lg text-slate-700 hover:bg-amber-50 hover:text-brand-amber font-medium"
+          >وحدات النظام</a
+        >
+        <a
+          href="#merchants"
+          class="block px-3 py-2 rounded-lg text-slate-700 hover:bg-amber-50 hover:text-brand-amber font-medium"
+          >التجار المميزون</a
+        >
+        <a
+          href="#pricing"
+          class="block px-3 py-2 rounded-lg text-slate-700 hover:bg-amber-50 hover:text-brand-amber font-medium"
+          >باقات الأسعار</a
+        >
+        <a
+          href="#offers"
+          class="block px-3 py-2 rounded-lg text-slate-700 hover:bg-amber-50 hover:text-brand-amber font-medium"
+          >العروض الخاصة</a
+        >
+        <a
+          href="#news"
+          class="block px-3 py-2 rounded-lg text-slate-700 hover:bg-amber-50 hover:text-brand-amber font-medium"
+          >الإعلانات والتحديثات</a
+        >
+        <a
+          href="#book"
+          class="w-full text-center block bg-warm-gold text-white font-bold px-4 py-3 rounded-xl shadow-md"
+          >احجز تجريتك المجانية</a
+        >
+      </div>
+    </header>
+
+    <!-- 2. Hero Section -->
+    <section
+      id="about"
+      class="relative overflow-hidden bg-festive-gradient text-white py-16 lg:py-24"
+    >
+      <!-- Subtle decorative background shapes -->
+      <div
+        class="absolute top-0 right-0 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"
+      ></div>
+      <div
+        class="absolute bottom-0 left-0 w-96 h-96 bg-amber-700/10 rounded-full blur-3xl pointer-events-none"
+      ></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="grid lg:grid-cols-12 gap-12 items-center">
+          <!-- Hero Text Content -->
+          <div class="lg:col-span-7 space-y-6 text-center lg:text-right">
+            <div
+              class="inline-flex items-center gap-2 bg-amber-500/20 border border-amber-400/30 text-amber-300 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold"
+            >
+              <span
+                class="w-2 h-2 rounded-full bg-amber-400 animate-ping"
+              ></span>
+              <span
+                >النظام الأول المعين للتجار وأصحاب المستودعات في المملكة
+                والخليج</span
+              >
+            </div>
+
+            <h1
+              class="text-3xl sm:text-4xl lg:text-6xl font-black tracking-tight leading-tight"
+            >
+              أتمتة كاملة لدورتك المخزنية <br />
+              <span
+                class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-amber-200"
+              >
+                بدقة متناهية وسهولة مطلقة
+              </span>
+            </h1>
+
+            <p
+              class="text-slate-300 text-base sm:text-lg font-normal leading-relaxed max-w-2xl mx-auto lg:mx-0"
+            >
+              منصة <strong>خزائن WMS</strong> تمنحك السيطرة الكاملة على حركة
+              البضائع، الجرد اللحظي، إدارة الفروع، تتبع الوجبات برقم الـ Batch
+              والتاريخ، مع تطبيق التقييم المخزني الذكي (FIFO / المتوسط المرجح)،
+              والربط الآلي بين المشتريات ونقاط البيع POS.
+            </p>
+
+            <!-- Feature Tags directly from SRS -->
+            <div
+              class="flex flex-wrap gap-3 justify-center lg:justify-start pt-2"
+            >
+              <span
+                class="bg-slate-800/80 border border-slate-700 text-slate-200 text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-shield-halved text-amber-400"></i> صلاحيات
+                دقيقة (RBAC)
+              </span>
+              <span
+                class="bg-slate-800/80 border border-slate-700 text-slate-200 text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-barcode text-amber-400"></i> طباعة باركود
+                و QR
+              </span>
+              <span
+                class="bg-slate-800/80 border border-slate-700 text-slate-200 text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-chart-line text-amber-400"></i> تقارير
+                مالية وتكلفة آلياً
+              </span>
+              <span
+                class="bg-slate-800/80 border border-slate-700 text-slate-200 text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5"
+              >
+                <i class="fa-solid fa-arrows-rotate text-amber-400"></i> تحويل
+                بين الفروع
+              </span>
+            </div>
+
+            <!-- Call to Actions -->
+            <div
+              class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-4"
+            >
+              <a
+                href="#book"
+                class="bg-warm-gold hover:opacity-90 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-soft-hover transition-all transform hover:-translate-y-1 text-center flex items-center justify-center gap-3"
+              >
+                <i class="fa-solid fa-rocket"></i>
+                <span>إبدأ التجربة المجانية الآن</span>
+              </a>
+              <a
+                href="#demo"
+                onclick="openDemoModal()"
+                class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-lg px-8 py-4 rounded-xl transition-all text-center flex items-center justify-center gap-3"
+              >
+                <i class="fa-solid fa-circle-play text-amber-400"></i>
+                <span>طلب عرض توضيحي (Demo)</span>
+              </a>
+            </div>
+
+            <!-- Trust Stats -->
+            <div
+              class="grid grid-cols-3 gap-4 pt-6 border-t border-slate-800 max-w-xl"
+            >
+              <div>
+                <div class="text-2xl sm:text-3xl font-black text-amber-400">
+                  99.9%
+                </div>
+                <div class="text-xs text-slate-400">اعتمادية ونسبة تواجد</div>
+              </div>
+              <div>
+                <div class="text-2xl sm:text-3xl font-black text-amber-400">
+                  +100
+                </div>
+                <div class="text-xs text-slate-400">
+                  مستخدم متزامن بكل كفاءة
+                </div>
+              </div>
+              <div>
+                <div class="text-2xl sm:text-3xl font-black text-amber-400">
+                  &lt; 2ث
+                </div>
+                <div class="text-xs text-slate-400">زمن استجابة الحركات</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Visual / Dashboard Animated Graphic -->
+          <div class="lg:col-span-5 relative">
+            <div
+              class="relative mx-auto max-w-md lg:max-w-none bg-slate-900 border-2 border-amber-500/30 rounded-3xl p-4 shadow-2xl animate-float"
+            >
+              <div class="scan-line"></div>
+
+              <!-- Top Fake Header -->
+              <div
+                class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4"
+              >
+                <div class="flex items-center gap-2">
+                  <span
+                    class="w-3 h-3 rounded-full bg-red-500 inline-block"
+                  ></span>
+                  <span
+                    class="w-3 h-3 rounded-full bg-yellow-500 inline-block"
+                  ></span>
+                  <span
+                    class="w-3 h-3 rounded-full bg-green-500 inline-block"
+                  ></span>
+                  <span class="text-xs text-slate-400 font-mono mr-2"
+                    >Khazain-Live-Control-Center</span
+                  >
+                </div>
+                <span
+                  class="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded font-bold"
+                  >مباشر</span
+                >
+              </div>
+
+              <!-- Dashboard Mock Content -->
+              <div class="space-y-4 text-xs">
+                <!-- Metric Cards -->
+                <div class="grid grid-cols-2 gap-3">
+                  <div
+                    class="bg-slate-800/90 p-3 rounded-xl border border-slate-700"
+                  >
+                    <div class="text-slate-400 text-[10px]">
+                      إجمالي الأصناف بالمخزن
+                    </div>
+                    <div class="text-lg font-bold text-amber-400">
+                      24,580 صنف
+                    </div>
+                    <div class="text-[9px] text-green-400 mt-1">
+                      <i class="fa-solid fa-arrow-up"></i> 12% هذا الشهر
+                    </div>
+                  </div>
+                  <div
+                    class="bg-slate-800/90 p-3 rounded-xl border border-slate-700"
+                  >
+                    <div class="text-slate-400 text-[10px]">
+                      تنبيهات حد الطلب
+                    </div>
+                    <div class="text-lg font-bold text-red-400">
+                      3 أصناف حرجة
+                    </div>
+                    <div class="text-[9px] text-red-300 mt-1">
+                      <i class="fa-solid fa-triangle-exclamation"></i> يحتاج
+                      إعادة طلب
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Barcode Scanner Simulated Block -->
+                <div
+                  class="bg-slate-800 p-3 rounded-xl border border-amber-500/40 flex items-center justify-between"
+                >
+                  <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-qrcode text-2xl text-amber-400"></i>
+                    <div>
+                      <div class="font-bold text-white">
+                        إذن إضافة مخزني #REC-9082
+                      </div>
+                      <div class="text-[10px] text-slate-400">
+                        مستودع الرياض الرئيسي • 150 وحدة
+                      </div>
+                    </div>
+                  </div>
+                  <span
+                    class="bg-emerald-500/20 text-emerald-400 px-2 py-1 rounded text-[10px] font-bold"
+                    >تم الاعتماد</span
+                  >
+                </div>
+
+                <!-- Stock Flow Progress -->
+                <div
+                  class="bg-slate-800/90 p-3 rounded-xl border border-slate-700 space-y-2"
+                >
+                  <div class="flex justify-between text-slate-300">
+                    <span>معدل دوران المخزون (FIFO)</span>
+                    <span class="text-amber-400 font-bold">88%</span>
+                  </div>
+                  <div
+                    class="w-full bg-slate-700 h-2 rounded-full overflow-hidden"
+                  >
+                    <div class="bg-amber-500 h-full w-[88%] rounded-full"></div>
+                  </div>
+                </div>
+
+                <!-- Live Activity Badge -->
+                <div
+                  class="flex items-center justify-between text-[11px] text-slate-400 bg-slate-950 p-2 rounded-lg"
+                >
+                  <span
+                    ><i class="fa-solid fa-user-check text-blue-400 ml-1"></i>
+                    أمين المخزن: علي الغامدي</span
+                  >
+                  <span>منذ دقيقة</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Featured Merchants Grid (التجار الأكثر حجزاً والمميزون) -->
+    <section id="merchants" class="py-16 lg:py-24 bg-brand-cream/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <span
+            class="text-brand-amber font-bold text-sm tracking-wider uppercase bg-amber-100 px-3 py-1 rounded-full"
+            >شركاء النجاح والتفرّد</span
+          >
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-brand-navy mt-3">
+            التجار الأكثر حجزاً والمميزون على المنصة
+          </h2>
+          <p class="text-slate-600 mt-3 text-base">
+            ثقة مئات الشركات والمؤسسات التجارية التي تعتمد على "خزائن WMS" في
+            إدارة مستودعاتها وفروعها يومياً
+          </p>
+        </div>
+
+        <!-- Grid of 4 Featured Merchants -->
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Merchant 1 -->
+          <div
+            class="bg-white rounded-2xl p-6 border border-amber-100 shadow-soft-xl hover:shadow-soft-hover transition-all duration-300 group flex flex-col justify-between"
+          >
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div
+                  class="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center text-brand-brown text-2xl font-bold group-hover:scale-110 transition-transform"
+                >
+                  <i class="fa-solid fa-[#fa-shirt] fa-shirt"></i>
+                </div>
+                <span
+                  class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1"
+                >
+                  <i class="fa-solid fa-circle-check text-emerald-600"></i> موثق
+                </span>
+              </div>
+
+              <h3
+                class="text-xl font-bold text-brand-navy group-hover:text-brand-amber transition-colors"
+              >
+                شركة الأناقة للموضة والأزياء
+              </h3>
+              <p class="text-xs text-brand-brown font-semibold mb-3">
+                قطاع التجزئة والمستودعات المركزية
+              </p>
+
+              <p class="text-slate-600 text-xs leading-relaxed mb-4">
+                تعتمد على المنصة لإدارة 12 فرعاً و3 مستودعات مركزية وتتبع
+                المأكولات والمنسوجات بالباركود.
+              </p>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4 mt-2">
+              <div class="flex justify-between text-xs text-slate-500 mb-2">
+                <span
+                  >عدد الحجوزات:
+                  <strong class="text-slate-800">1,420 حركـة</strong></span
+                >
+                <span class="text-amber-500 font-bold"
+                  ><i class="fa-solid fa-star"></i> 4.9</span
+                >
+              </div>
+              <button
+                onclick="viewMerchantDetails('الأناقة للموضة')"
+                class="w-full bg-slate-50 hover:bg-brand-amber hover:text-white text-slate-700 font-bold text-xs py-2.5 rounded-xl transition-all text-center"
+              >
+                عرض تفاصيل التاجر <i class="fa-solid fa-arrow-left mr-1"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Merchant 2 -->
+          <div
+            class="bg-white rounded-2xl p-6 border border-amber-100 shadow-soft-xl hover:shadow-soft-hover transition-all duration-300 group flex flex-col justify-between"
+          >
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div
+                  class="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center text-brand-brown text-2xl font-bold group-hover:scale-110 transition-transform"
+                >
+                  <i class="fa-solid fa-wheat-awn"></i>
+                </div>
+                <span
+                  class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1"
+                >
+                  <i class="fa-solid fa-circle-check text-emerald-600"></i> موثق
+                </span>
+              </div>
+
+              <h3
+                class="text-xl font-bold text-brand-navy group-hover:text-brand-amber transition-colors"
+              >
+                مجموعة البركة للتجارة والتوزيع
+              </h3>
+              <p class="text-xs text-brand-brown font-semibold mb-3">
+                تجميع وتوزيع المواد الغذائية
+              </p>
+
+              <p class="text-slate-600 text-xs leading-relaxed mb-4">
+                استخدام مكثف لميزة تتبع الوجبات (Batch Numbers) وتواريخ الصلاحية
+                لضمان سلامة المخزون.
+              </p>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4 mt-2">
+              <div class="flex justify-between text-xs text-slate-500 mb-2">
+                <span
+                  >عدد الحجوزات:
+                  <strong class="text-slate-800">3,850 حركـة</strong></span
+                >
+                <span class="text-amber-500 font-bold"
+                  ><i class="fa-solid fa-star"></i> 5.0</span
+                >
+              </div>
+              <button
+                onclick="viewMerchantDetails('البركة للتجارة')"
+                class="w-full bg-slate-50 hover:bg-brand-amber hover:text-white text-slate-700 font-bold text-xs py-2.5 rounded-xl transition-all text-center"
+              >
+                عرض تفاصيل التاجر <i class="fa-solid fa-arrow-left mr-1"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Merchant 3 -->
+          <div
+            class="bg-white rounded-2xl p-6 border border-amber-100 shadow-soft-xl hover:shadow-soft-hover transition-all duration-300 group flex flex-col justify-between"
+          >
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div
+                  class="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center text-brand-brown text-2xl font-bold group-hover:scale-110 transition-transform"
+                >
+                  <i class="fa-solid fa-cart-shopping"></i>
+                </div>
+                <span
+                  class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1"
+                >
+                  <i class="fa-solid fa-circle-check text-emerald-600"></i> موثق
+                </span>
+              </div>
+
+              <h3
+                class="text-xl font-bold text-brand-navy group-hover:text-brand-amber transition-colors"
+              >
+                سلسلة أسواق النور الهابر ماركت
+              </h3>
+              <p class="text-xs text-brand-brown font-semibold mb-3">
+                سلسلة منافذ بيع ومستودعات ضخمة
+              </p>
+
+              <p class="text-slate-600 text-xs leading-relaxed mb-4">
+                ربط متكامل مع نقاط البيع السريعة POS وإدارة الفواتير مع مراقبة
+                الحدود الدنيا للمخازن.
+              </p>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4 mt-2">
+              <div class="flex justify-between text-xs text-slate-500 mb-2">
+                <span
+                  >عدد الحجوزات:
+                  <strong class="text-slate-800">5,100 حركـة</strong></span
+                >
+                <span class="text-amber-500 font-bold"
+                  ><i class="fa-solid fa-star"></i> 4.8</span
+                >
+              </div>
+              <button
+                onclick="viewMerchantDetails('أسواق النور')"
+                class="w-full bg-slate-50 hover:bg-brand-amber hover:text-white text-slate-700 font-bold text-xs py-2.5 rounded-xl transition-all text-center"
+              >
+                عرض تفاصيل التاجر <i class="fa-solid fa-arrow-left mr-1"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Merchant 4 -->
+          <div
+            class="bg-white rounded-2xl p-6 border border-amber-100 shadow-soft-xl hover:shadow-soft-hover transition-all duration-300 group flex flex-col justify-between"
+          >
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div
+                  class="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center text-brand-brown text-2xl font-bold group-hover:scale-110 transition-transform"
+                >
+                  <i class="fa-solid fa-[#fa-microchip] fa-microchip"></i>
+                </div>
+                <span
+                  class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full flex items-center gap-1"
+                >
+                  <i class="fa-solid fa-star text-amber-600"></i> ذهبي
+                </span>
+              </div>
+
+              <h3
+                class="text-xl font-bold text-brand-navy group-hover:text-brand-amber transition-colors"
+              >
+                شركة الأصالة للتوريدات الكهربائية
+              </h3>
+              <p class="text-xs text-brand-brown font-semibold mb-3">
+                مستلزمات ومعدات تقنية
+              </p>
+
+              <p class="text-slate-600 text-xs leading-relaxed mb-4">
+                تعتمد على تتبع الأرقام التسلسلية Serial Numbers وتقارير الأرباح
+                والتقييم المخزني الذكي.
+              </p>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4 mt-2">
+              <div class="flex justify-between text-xs text-slate-500 mb-2">
+                <span
+                  >عدد الحجوزات:
+                  <strong class="text-slate-800">2,190 حركـة</strong></span
+                >
+                <span class="text-amber-500 font-bold"
+                  ><i class="fa-solid fa-star"></i> 4.9</span
+                >
+              </div>
+              <button
+                onclick="viewMerchantDetails('الأصالة للتوريدات')"
+                class="w-full bg-slate-50 hover:bg-brand-amber hover:text-white text-slate-700 font-bold text-xs py-2.5 rounded-xl transition-all text-center"
+              >
+                عرض تفاصيل التاجر <i class="fa-solid fa-arrow-left mr-1"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Merchant Action Bar -->
+        <div
+          class="mt-12 text-center bg-white p-6 rounded-2xl border border-amber-200/60 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4"
+        >
+          <div class="flex items-center gap-3 text-right">
+            <div
+              class="w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold"
+            >
+              <i class="fa-solid fa-handshake text-lg"></i>
+            </div>
+            <div>
+              <h4 class="font-bold text-brand-navy">
+                هل أنت صاحب تجارة أو مستودعات وتريد الانضمام؟
+              </h4>
+              <p class="text-xs text-slate-500">
+                انضم لأكثر من 500+ تاجر واستفد من حلول إدارة التخزين الذكية
+              </p>
+            </div>
+          </div>
+          <a
+            href="#book"
+            class="bg-brand-navy hover:bg-slate-800 text-white font-bold text-sm px-6 py-3 rounded-xl transition-all shrink-0"
+          >
+            سجل حساب تاجر جديد
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. System Modules & Features (وحدات المنصة استناداً لـ SRS) -->
+    <section id="modules" class="py-16 lg:py-24 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <span
+            class="text-brand-brown font-bold text-sm tracking-wider uppercase bg-amber-50 px-3 py-1 rounded-full"
+            >الهيكلية والمميزات</span
+          >
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-brand-navy mt-3">
+            وحدات النظام ومكوناته الأساسية (System Modules)
+          </h2>
+          <p class="text-slate-600 mt-3 text-base">
+            مصمم خصيصاً لتغطية كافة الدورة المستندية المخزنية والمحاسبية وفق
+            أفضل الممارسات العالمية
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <!-- Module 1 -->
+          <div
+            class="bg-card-gradient p-8 rounded-3xl border border-amber-100 shadow-soft-xl hover:border-amber-400 transition-all duration-300"
+          >
+            <div
+              class="w-14 h-14 rounded-2xl bg-warm-gold text-white flex items-center justify-center text-2xl font-bold mb-6 shadow-md"
+            >
+              <i class="fa-solid fa-sitemap"></i>
+            </div>
+            <h3 class="text-xl font-bold text-brand-navy mb-3">
+              إدارة الأصناف والمنتجات
+            </h3>
+            <ul class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> شجرة أصناف
+                متكاملة متعددة المستويات.
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> دعم وحدات قياس
+                متعددة مع تحويل آلي.
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> توليد وطباعة
+                الباركود و QR Code إلكترونياً.
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> حد الطلب والحد
+                الأدنى والأقصى لكل مستودع.
+              </li>
+            </ul>
+          </div>
+
+          <!-- Module 2 -->
+          <div
+            class="bg-card-gradient p-8 rounded-3xl border border-amber-100 shadow-soft-xl hover:border-amber-400 transition-all duration-300"
+          >
+            <div
+              class="w-14 h-14 rounded-2xl bg-warm-gold text-white flex items-center justify-center text-2xl font-bold mb-6 shadow-md"
+            >
+              <i class="fa-solid fa-file-invoice"></i>
+            </div>
+            <h3 class="text-xl font-bold text-brand-navy mb-3">
+              الحركات والدورة المستندية
+            </h3>
+            <ul class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> أذونات الإضافة
+                والصرف المخزني اللحظية.
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> تحويل بين
+                المستودعات وتتبع قيد الترانزيت.
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> التقييم المخزني
+                (FIFO, Weighted Avg).
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> معالجة الهالك
+                والتالف فورياً.
+              </li>
+            </ul>
+          </div>
+
+          <!-- Module 3 -->
+          <div
+            class="bg-card-gradient p-8 rounded-3xl border border-amber-100 shadow-soft-xl hover:border-amber-400 transition-all duration-300"
+          >
+            <div
+              class="w-14 h-14 rounded-2xl bg-warm-gold text-white flex items-center justify-center text-2xl font-bold mb-6 shadow-md"
+            >
+              <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+            <h3 class="text-xl font-bold text-brand-navy mb-3">
+              إدارة الجرد والمستودعات
+            </h3>
+            <ul class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> تنفيذ دورات
+                الجرد (دوري، سنوي، مفاجئ).
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> تسوية الفروقات
+                المخزنية آلياً عبر النظام.
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> الهيكلة
+                الجغرافية وأماكن التخزين الداخلية.
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> ربط قراءات
+                الباركود اللاسلكية بالجرد.
+              </li>
+            </ul>
+          </div>
+
+          <!-- Module 4 -->
+          <div
+            class="bg-card-gradient p-8 rounded-3xl border border-amber-100 shadow-soft-xl hover:border-amber-400 transition-all duration-300"
+          >
+            <div
+              class="w-14 h-14 rounded-2xl bg-warm-gold text-white flex items-center justify-center text-2xl font-bold mb-6 shadow-md"
+            >
+              <i class="fa-solid fa-truck-ramp-box"></i>
+            </div>
+            <h3 class="text-xl font-bold text-brand-navy mb-3">
+              المشتريات وسجل الموردين
+            </h3>
+            <ul class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> إنشاء أوامر
+                الشراء (PO) ومتابعة التوريد.
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> مطابقة أذونات
+                الاستلام مع فواتير الشراء.
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> متابعة مرتجعات
+                المشتريات والكميات المعيبة.
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> سجل حسابات
+                الموردين والدفعات الآجلة.
+              </li>
+            </ul>
+          </div>
+
+          <!-- Module 5 -->
+          <div
+            class="bg-card-gradient p-8 rounded-3xl border border-amber-100 shadow-soft-xl hover:border-amber-400 transition-all duration-300"
+          >
+            <div
+              class="w-14 h-14 rounded-2xl bg-warm-gold text-white flex items-center justify-center text-2xl font-bold mb-6 shadow-md"
+            >
+              <i class="fa-solid fa-cash-register"></i>
+            </div>
+            <h3 class="text-xl font-bold text-brand-navy mb-3">
+              المبيعات ونقاط البيع POS
+            </h3>
+            <ul class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> اصدار فواتير
+                المبيعات المباشرة ونقاط البيع.
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> فحص آلي لتوافر
+                الرصيد المخزني قبل الاعتماد.
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> معالجة مرتجعات
+                المبيعات وسجل الصندوق.
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> إدارة ذمم
+                العملاء والحدود الائتمانية.
+              </li>
+            </ul>
+          </div>
+
+          <!-- Module 6 -->
+          <div
+            class="bg-card-gradient p-8 rounded-3xl border border-amber-100 shadow-soft-xl hover:border-amber-400 transition-all duration-300"
+          >
+            <div
+              class="w-14 h-14 rounded-2xl bg-warm-gold text-white flex items-center justify-center text-2xl font-bold mb-6 shadow-md"
+            >
+              <i class="fa-solid fa-chart-pie"></i>
+            </div>
+            <h3 class="text-xl font-bold text-brand-navy mb-3">
+              التقارير ولوحة المؤشرات
+            </h3>
+            <ul class="text-xs text-slate-600 space-y-2.5 leading-relaxed">
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> لوحة تحكم
+                تزامنية تفاعلية لحركة الأرباح.
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> مراجعة القيود
+                الآلية المخزنية والمالية.
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> سجل تتبع الأمان
+                والتدقيق الكامل (Audit Log).
+              </li>
+              <li class="flex items-center gap-2">
+                <i class="fa-solid fa-check text-amber-500"></i> تصدير التقرير
+                اليومي بنقرة زر واحدة.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Pricing Plans (باقات الأسعار) -->
+    <section id="pricing" class="py-16 lg:py-24 bg-brand-cream/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <span
+            class="text-brand-amber font-bold text-sm tracking-wider uppercase bg-amber-100 px-3 py-1 rounded-full"
+            >خطط المرونة والتوسع</span
+          >
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-brand-navy mt-3">
+            باقات الأسعار والاشتراكات
+          </h2>
+          <p class="text-slate-600 mt-3 text-base">
+            اختر الباقة المناسبة لحجم أعمالك وتوسع بدون تكاليف خفية مع دعم كامل
+          </p>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-8 items-stretch">
+          <!-- Plan 1: Basic -->
+          <div
+            class="bg-white rounded-3xl p-8 border border-slate-200 shadow-soft-xl flex flex-col justify-between hover:border-amber-400 transition-all"
+          >
+            <div>
+              <div
+                class="bg-amber-50 text-brand-brown text-xs font-bold w-max px-3 py-1 rounded-full mb-4"
+              >
+                للتجار الناشئين والمحلات
+              </div>
+              <h3 class="text-2xl font-bold text-brand-navy">
+                الباقة الأساسية
+              </h3>
+              <p class="text-xs text-slate-500 mt-1">
+                مثالية لمستودع واحد ومحل تجاري
+              </p>
+
+              <div class="my-6">
+                <span class="text-4xl font-black text-brand-navy">199</span>
+                <span class="text-slate-500 text-sm">ر.س / شهرياً</span>
+              </div>
+
+              <ul
+                class="space-y-3 text-xs text-slate-600 border-t border-slate-100 pt-6"
+              >
+                <li class="flex items-center gap-2">
+                  <i class="fa-solid fa-check text-emerald-500"></i> مستودع
+                  رئيسي واحد + فرع واحد
+                </li>
+                <li class="flex items-center gap-2">
+                  <i class="fa-solid fa-check text-emerald-500"></i> حتى 3
+                  مستخدمين متزاحمين
+                </li>
+                <li class="flex items-center gap-2">
+                  <i class="fa-solid fa-check text-emerald-500"></i> توليد
+                  الباركود وأذونات الصرف والإضافة
+                </li>
+                <li class="flex items-center gap-2">
+                  <i class="fa-solid fa-check text-emerald-500"></i> تقارير
+                  مخزنية أساسية
+                </li>
+                <li class="flex items-center gap-2 text-slate-400">
+                  <i class="fa-solid fa-xmark text-slate-300"></i> تتبع بالدفعات
+                  والصلاحية (Batch No)
+                </li>
+              </ul>
+            </div>
+
+            <a
+              href="#book"
+              class="mt-8 block text-center bg-slate-100 hover:bg-brand-navy hover:text-white text-slate-800 font-bold py-3.5 rounded-xl transition-all"
+            >
+              اختر الباقة الأساسية
+            </a>
+          </div>
+
+          <!-- Plan 2: Pro (Featured) -->
+          <div
+            class="bg-slate-900 text-white rounded-3xl p-8 border-2 border-amber-500 shadow-2xl relative flex flex-col justify-between transform lg:-translate-y-3"
+          >
+            <div
+              class="absolute -top-4 right-1/2 transform translate-x-1/2 bg-warm-gold text-white text-xs font-black px-4 py-1.5 rounded-full shadow-lg"
+            >
+              الأكثر طلباً وحجزاً
+              <i class="fa-solid fa-fire text-amber-200"></i>
+            </div>
+
+            <div>
+              <div
+                class="bg-amber-500/20 text-amber-300 text-xs font-bold w-max px-3 py-1 rounded-full mb-4 mt-2"
+              >
+                للمؤسسات والنمو السريع
+              </div>
+              <h3 class="text-2xl font-bold text-white">باقة النمو المتقدمة</h3>
+              <p class="text-xs text-slate-400 mt-1">
+                مثالية للشركات متعددة الفروع والمستودعات
+              </p>
+
+              <div class="my-6">
+                <span class="text-4xl font-black text-amber-400">399</span>
+                <span class="text-slate-400 text-sm">ر.س / شهرياً</span>
+              </div>
+
+              <ul
+                class="space-y-3 text-xs text-slate-300 border-t border-slate-800 pt-6"
+              >
+                <li class="flex items-center gap-2">
+                  <i class="fa-solid fa-check text-amber-400"></i> حتى 5
+                  مستودعات و10 فروع
+                </li>
+                <li class="flex items-center gap-2">
+                  <i class="fa-solid fa-check text-amber-400"></i> 15 مستخدم
+                  بنظام صلاحيات RBAC
+                </li>
+                <li class="flex items-center gap-2">
+                  <i class="fa-solid fa-check text-amber-400"></i> تتبع الدفعات
+                  (Batch) وتواريخ الصلاحية
+                </li>
+                <li class="flex items-center gap-2">
+                  <i class="fa-solid fa-check text-amber-400"></i> تقييم FIFO
+                  والربط مع المبيعات POS
+                </li>
+                <li class="flex items-center gap-2">
+                  <i class="fa-solid fa-check text-amber-400"></i> ربط برميجي
+                  RESTful API
+                </li>
+              </ul>
+            </div>
+
+            <a
+              href="#book"
+              class="mt-8 block text-center bg-warm-gold hover:opacity-90 text-white font-bold py-3.5 rounded-xl shadow-lg transition-all"
+            >
+              ابدأ التجربة المجانية الآن
+            </a>
+          </div>
+
+          <!-- Plan 3: Enterprise -->
+          <div
+            class="bg-white rounded-3xl p-8 border border-slate-200 shadow-soft-xl flex flex-col justify-between hover:border-amber-400 transition-all"
+          >
+            <div>
+              <div
+                class="bg-amber-50 text-brand-brown text-xs font-bold w-max px-3 py-1 rounded-full mb-4"
+              >
+                للمصانع والشركات الكبرى
+              </div>
+              <h3 class="text-2xl font-bold text-brand-navy">
+                باقة المؤسسات (Enterprise)
+              </h3>
+              <p class="text-xs text-slate-500 mt-1">
+                حلول مخصصة بلا حدود مع خادم خاص
+              </p>
+
+              <div class="my-6">
+                <span class="text-4xl font-black text-brand-navy">799</span>
+                <span class="text-slate-500 text-sm">ر.س / شهرياً</span>
+              </div>
+
+              <ul
+                class="space-y-3 text-xs text-slate-600 border-t border-slate-100 pt-6"
+              >
+                <li class="flex items-center gap-2">
+                  <i class="fa-solid fa-check text-emerald-500"></i> مستودعات
+                  وفروع غير محدودة
+                </li>
+                <li class="flex items-center gap-2">
+                  <i class="fa-solid fa-check text-emerald-500"></i> مستخدمين
+                  100+ متزامن بكفاءة عالية
+                </li>
+                <li class="flex items-center gap-2">
+                  <i class="fa-solid fa-check text-emerald-500"></i> ربط مباشر
+                  مع الأنظمة المحاسبية ERP
+                </li>
+                <li class="flex items-center gap-2">
+                  <i class="fa-solid fa-check text-emerald-500"></i> مدير حساب
+                  خاص ومدرب مباشر
+                </li>
+                <li class="flex items-center gap-2">
+                  <i class="fa-solid fa-check text-emerald-500"></i> نسخ احتياطي
+                  لحظي وسجل تدقيق شامل
+                </li>
+              </ul>
+            </div>
+
+            <a
+              href="#book"
+              class="mt-8 block text-center bg-slate-100 hover:bg-brand-navy hover:text-white text-slate-800 font-bold py-3.5 rounded-xl transition-all"
+            >
+              طلب باقة مخصصة
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Special Offers (العروض الخاصة) -->
+    <section
+      id="offers"
+      class="py-16 bg-gradient-to-r from-amber-700 via-amber-600 to-amber-800 text-white relative overflow-hidden"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div
+          class="bg-slate-900/40 backdrop-blur-md rounded-3xl p-8 sm:p-12 border border-amber-400/30 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8"
+        >
+          <div class="space-y-4 max-w-2xl text-center md:text-right">
+            <span
+              class="bg-amber-400 text-slate-900 font-black text-xs px-3 py-1 rounded-full uppercase tracking-wider"
+              >عرض خاص للتجار الجدد 🎉</span
+            >
+            <h2 class="text-3xl sm:text-4xl font-black">
+              وفر 30% عند الاشتراك السنوي + شهر إضافي مجاناً!
+            </h2>
+            <p class="text-amber-100 text-sm leading-relaxed">
+              احصل على خدمة التهيئة والإعداد المجاني مع نقل بياناتك المخزنية
+              السابقة مجاناً بواسطة فريق الدعم الفني لـ "خزائن WMS". العرض سار
+              لفترة محدودة.
+            </p>
+          </div>
+          <div class="shrink-0 text-center">
+            <a
+              href="#book"
+              class="bg-white text-brand-navy hover:bg-amber-100 font-black text-lg px-8 py-4 rounded-xl shadow-2xl transition-transform transform hover:scale-105 inline-block"
+            >
+              احجز العرض الآن
+              <i class="fa-solid fa-gift mr-2 text-amber-600"></i>
+            </a>
+            <p class="text-[11px] text-amber-200 mt-2">
+              لا تتطلب بطاقة إلكترونية للبدء
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Announcements & Updates (الإعلانات والتحديثات) -->
+    <section id="news" class="py-16 lg:py-24 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          class="flex flex-col sm:flex-row justify-between items-center mb-12"
+        >
+          <div>
+            <span
+              class="text-brand-amber font-bold text-sm tracking-wider uppercase bg-amber-50 px-3 py-1 rounded-full"
+              >جديد منصة خزائن</span
+            >
+            <h2 class="text-3xl font-extrabold text-brand-navy mt-2">
+              الإعلانات والتحديثات المباشرة
+            </h2>
+          </div>
+          <a
+            href="#book"
+            class="text-brand-brown hover:text-brand-amber font-bold text-sm flex items-center gap-1 mt-4 sm:mt-0"
+          >
+            عرض أرشيف التحديثات <i class="fa-solid fa-arrow-left"></i>
+          </a>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <!-- Announcement 1 -->
+          <div
+            class="bg-brand-cream/40 rounded-2xl p-6 border border-amber-100 hover:shadow-soft-xl transition-all"
+          >
+            <div
+              class="flex items-center justify-between text-xs text-slate-400 mb-3"
+            >
+              <span
+                class="bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded font-semibold"
+                >ميزة جديدة</span
+              >
+              <span>10 نوفمبر 2026</span>
+            </div>
+            <h3 class="text-lg font-bold text-brand-navy mb-2">
+              إطلاق ميزة الماسح اللاسلكي السريع
+            </h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              دعم كامل لربط قارئ الباركود اللاسلكي عبر الأجهزة الذكية لتسريع
+              عملية الجرد الدوري بأقل جهود.
+            </p>
+          </div>
+
+          <!-- Announcement 2 -->
+          <div
+            class="bg-brand-cream/40 rounded-2xl p-6 border border-amber-100 hover:shadow-soft-xl transition-all"
+          >
+            <div
+              class="flex items-center justify-between text-xs text-slate-400 mb-3"
+            >
+              <span
+                class="bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded font-semibold"
+                >تحديث أمان</span
+              >
+              <span>01 نوفمبر 2026</span>
+            </div>
+            <h3 class="text-lg font-bold text-brand-navy mb-2">
+              تحديث نظام صلاحيات الأدوار (RBAC)
+            </h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              إضافة صلاحيات دقيقة لأمناء المخازن مع تتبع كامل لعمليات التعديل في
+              سجل المراجعة (Audit Log).
+            </p>
+          </div>
+
+          <!-- Announcement 3 -->
+          <div
+            class="bg-brand-cream/40 rounded-2xl p-6 border border-amber-100 hover:shadow-soft-xl transition-all"
+          >
+            <div
+              class="flex items-center justify-between text-xs text-slate-400 mb-3"
+            >
+              <span
+                class="bg-green-100 text-green-800 px-2.5 py-0.5 rounded font-semibold"
+                >تكامل برمجي</span
+              >
+              <span>25 أكتوبر 2026</span>
+            </div>
+            <h3 class="text-lg font-bold text-brand-navy mb-2">
+              الربط الآلي مع المتاجر الإلكترونية
+            </h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              واجهة برمجية RESTful API تتيح ربط المخزون مباشرة مع منصات سلة
+              ومأكولات والمتاجر الخاصة.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Booking / Contact Form Section (احجز معنا) -->
+    <section
+      id="book"
+      class="py-16 lg:py-24 bg-festive-gradient text-white relative"
+    >
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div
+          class="bg-slate-900 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl"
+        >
+          <div class="text-center mb-8">
+            <h2 class="text-3xl font-black text-amber-400">
+              احجز تجربتك المجانية أو طلب عرض توضيحي
+            </h2>
+            <p class="text-slate-300 text-xs sm:text-sm mt-2">
+              سيعود فريق الدعم الفني والتنفيذي للتواصل معك خلال أقل من ساعتين
+            </p>
+          </div>
+
+          <!-- Form -->
+          <form
+            id="booking-form"
+            onsubmit="handleFormSubmit(event)"
+            class="space-y-4"
+          >
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1"
+                  >الاسم الكامل *</label
+                >
+                <input
+                  type="text"
+                  required
+                  placeholder="مثال: عبد الله بن محمد"
+                  class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-amber-400 transition-colors"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1"
+                  >اسم المتجر / الشركة *</label
+                >
+                <input
+                  type="text"
+                  required
+                  placeholder="مثال: شركة النور للمستودعات"
+                  class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-amber-400 transition-colors"
+                />
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1"
+                  >رقم الهاتف / الجوال *</label
+                >
+                <input
+                  type="tel"
+                  required
+                  placeholder="05xxxxxxxx"
+                  class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-amber-400 transition-colors"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1"
+                  >البريد الإلكتروني *</label
+                >
+                <input
+                  type="email"
+                  required
+                  placeholder="name@company.com"
+                  class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-amber-400 transition-colors"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1"
+                >عدد المستودعات / الفروع</label
+              >
+              <select
+                class="w-full bg-slate-800 border border-slate-700 text-white rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-amber-400 transition-colors"
+              >
+                <option>مستودع واحد (فرع واحد)</option>
+                <option>من 2 إلى 5 مستودعات</option>
+                <option>أكثر من 5 مستودعات وفروع متعددة</option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full bg-warm-gold hover:opacity-95 text-white font-bold py-4 rounded-xl text-sm shadow-lg transition-all"
+            >
+              تأكيد طلب التجربة المجانية
+              <i class="fa-solid fa-paper-plane mr-2"></i>
+            </button>
+          </form>
+
+          <!-- Toast Message Simulation -->
+          <div
+            id="form-toast"
+            class="hidden mt-4 p-4 bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 text-xs rounded-xl text-center"
+          >
+            تم استلام طلبك بنجاح! سيتواصل معك أحد مستشارينا في أقرب وقت.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Footer (تذييل الصفحة) -->
+    <footer
+      class="bg-brand-navy text-slate-400 pt-16 pb-8 border-t border-slate-800"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-800"
+        >
+          <!-- Brand Info -->
+          <div class="lg:col-span-2 space-y-4">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-xl bg-warm-gold flex items-center justify-center text-white text-xl shadow-md"
+              >
+                <i class="fa-solid fa-boxes-stacked"></i>
+              </div>
+              <span class="text-2xl font-black text-white"
+                >خَــــزَائِــن WMS</span
+              >
+            </div>
+            <p class="text-xs leading-relaxed max-w-sm text-slate-400">
+              نظام متكامل لإدارة المخازن والمستودعات والفروع التجارية، يهدف إلى
+              أتمتة الدورة المستندية المخزنية، تتبع حركة البضائع، ضبط المشتريات
+              والمبيعات والجرد اللحظي.
+            </p>
+            <div class="flex items-center gap-3 text-slate-300">
+              <a
+                href="#"
+                class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center hover:bg-amber-500 hover:text-white transition-colors"
+                ><i class="fa-brands fa-twitter"></i
+              ></a>
+              <a
+                href="#"
+                class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center hover:bg-amber-500 hover:text-white transition-colors"
+                ><i class="fa-brands fa-linkedin"></i
+              ></a>
+              <a
+                href="#"
+                class="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center hover:bg-amber-500 hover:text-white transition-colors"
+                ><i class="fa-brands fa-whatsapp"></i
+              ></a>
+            </div>
+          </div>
+
+          <!-- Quick Links -->
+          <div>
+            <h4
+              class="text-sm font-bold text-white mb-4 border-r-2 border-amber-500 pr-2"
+            >
+              روابط سريعة
+            </h4>
+            <ul class="space-y-2 text-xs">
+              <li>
+                <a href="#about" class="hover:text-amber-400 transition-colors"
+                  >عن النظام</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#modules"
+                  class="hover:text-amber-400 transition-colors"
+                  >وحدات المنصة (Modules)</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#merchants"
+                  class="hover:text-amber-400 transition-colors"
+                  >التجار المميزون</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#pricing"
+                  class="hover:text-amber-400 transition-colors"
+                  >خطط الأسعار</a
+                >
+              </li>
+            </ul>
+          </div>
+
+          <!-- Roles & Modules (from SRS) -->
+          <div>
+            <h4
+              class="text-sm font-bold text-white mb-4 border-r-2 border-amber-500 pr-2"
+            >
+              أدوار المستخدمين
+            </h4>
+            <ul class="space-y-2 text-xs">
+              <li>
+                <span class="text-slate-400">مدير النظام (System Admin)</span>
+              </li>
+              <li>
+                <span class="text-slate-400"
+                  >مدير المخازن (Warehouse Manager)</span
+                >
+              </li>
+              <li>
+                <span class="text-slate-400">أمين المخزن (Storekeeper)</span>
+              </li>
+              <li>
+                <span class="text-slate-400">مسؤول المشتريات والكاشير</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Legal & Policy -->
+          <div>
+            <h4
+              class="text-sm font-bold text-white mb-4 border-r-2 border-amber-500 pr-2"
+            >
+              الشروط والأمان
+            </h4>
+            <ul class="space-y-2 text-xs">
+              <li>
+                <a
+                  href="#"
+                  onclick="showPolicyModal('privacy')"
+                  class="hover:text-amber-400 transition-colors"
+                  >سياسة الخصوصية والتشفير</a
+                >
+              </li>
+              <li>
+                <a
+                  href="#"
+                  onclick="showPolicyModal('terms')"
+                  class="hover:text-amber-400 transition-colors"
+                  >سياسة الاستخدام واتفاقية SLA</a
+                >
+              </li>
+              <li>
+                <a href="#" class="hover:text-amber-400 transition-colors"
+                  >النسخ الاحتياطي والأمان</a
+                >
+              </li>
+              <li>
+                <a href="#" class="hover:text-amber-400 transition-colors"
+                  >الدعم الفني والتدريب</a
+                >
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Bottom Copyright -->
+        <div
+          class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4"
+        >
+          <p>
+            © 2026 جميع الحقوق محفوظة لـ
+            <strong>منصة خزائن WMS التجارية</strong>.
+          </p>
+          <p class="flex items-center gap-2">
+            <span>مصمم وفق وثيقة مواصفات SRS المعتمـدة</span>
+            <i class="fa-solid fa-shield-cat text-amber-500"></i>
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Interactive Modal for Demo & Details -->
+    <div
+      id="general-modal"
+      class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-3xl max-w-lg w-full p-6 text-slate-800 relative shadow-2xl"
+      >
+        <button
+          onclick="closeModal()"
+          class="absolute top-4 left-4 text-slate-400 hover:text-slate-700 text-xl font-bold"
+        >
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div id="modal-content">
+          <!-- Content injected dynamically via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Embedded Vanilla JavaScript Logic -->
+    <script>
+      // Toggle Mobile Menu
+      const mobileBtn = document.getElementById("mobile-menu-btn");
+      const mobileMenu = document.getElementById("mobile-menu");
+
+      mobileBtn.addEventListener("click", () => {
+        mobileMenu.classList.toggle("hidden");
+      });
+
+      // Form Submit Simulation
+      function handleFormSubmit(e) {
+        e.preventDefault();
+        const toast = document.getElementById("form-toast");
+        toast.classList.remove("hidden");
+        setTimeout(() => {
+          toast.classList.add("hidden");
+          e.target.reset();
+        }, 4000);
+      }
+
+      // Modal Handler
+      function openDemoModal() {
+        const modal = document.getElementById("general-modal");
+        const content = document.getElementById("modal-content");
+        content.innerHTML = `
+                <div class="text-center py-4">
+                    <div class="w-16 h-16 rounded-full bg-amber-100 text-brand-amber flex items-center justify-center text-3xl mx-auto mb-4">
+                        <i class="fa-solid fa-circle-play"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-brand-navy mb-2">طلب عرض توضيحي مباشر (Demo)</h3>
+                    <p class="text-xs text-slate-600 mb-6">سيعرض لك أحد خبراء النظام كيفية إدارة شجرة الأصناف والجرد والتسويات آلياً خلال 15 دقيقة عبر زوم.</p>
+                    <a href="#book" onclick="closeModal()" class="block w-full bg-warm-gold text-white font-bold py-3 rounded-xl text-sm">الانتقال لحجز موعد</a>
+                </div>
+            `;
+        modal.classList.remove("hidden");
+      }
+
+      function viewMerchantDetails(merchantName) {
+        const modal = document.getElementById("general-modal");
+        const content = document.getElementById("modal-content");
+        content.innerHTML = `
+                <div class="py-2">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-store"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-brand-navy">${merchantName}</h3>
+                            <span class="text-xs text-emerald-600 font-semibold">شريك موثق في نظام خزائن</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                        يقوم هذا التاجر بإدارة حركة البضائع وأذونات الصرف والإضافة، ويستخدم تقييم FIFO لتحديد التكلفة الإجمالية بدقة عالية مع ربط 4 مستودعات رئيسية.
+                    </p>
+                    <button onclick="closeModal()" class="w-full bg-slate-100 text-slate-700 font-bold py-2.5 rounded-xl text-xs">إغلاق النافذة</button>
+                </div>
+            `;
+        modal.classList.remove("hidden");
+      }
+
+      function showPolicyModal(type) {
+        const modal = document.getElementById("general-modal");
+        const content = document.getElementById("modal-content");
+        const title =
+          type === "privacy"
+            ? "سياسة الخصوصية والتشفير"
+            : "شروط الاستخدام واتفاقية مستوى الخدمة (SLA)";
+        content.innerHTML = `
+                <div class="py-2">
+                    <h3 class="text-lg font-bold text-brand-navy mb-3">${title}</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                        تلتزم منصة خزائن بمستويات أمان عالية NFR-SEC تشمل تشفير البيانات بالكامل، وتأمين الصلاحيات بناءً على الأدوار RBAC مع ضمان نسبة تواجدية 99.9% وتوفير نسخ احتياطي تلقائي مستمر.
+                    </p>
+                    <button onclick="closeModal()" class="w-full bg-brand-navy text-white font-bold py-2.5 rounded-xl text-xs">فهمت ذلك</button>
+                </div>
+            `;
+        modal.classList.remove("hidden");
+      }
+
+      function closeModal() {
+        document.getElementById("general-modal").classList.add("hidden");
+      }
+    </script>
+  </body>
+</html>

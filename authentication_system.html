@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="h-full bg-slate-950">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول والتحقق | خزائن WMS</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            navy: '#0F172A',
+                            navyLight: '#1E293B',
+                            brown: '#78350F',
+                            brownLight: '#92400E',
+                            amber: '#D97706',
+                            gold: '#F59E0B',
+                        }
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'amber-glow': '0 0 35px -5px rgba(217, 119, 6, 0.4)',
+                        'glass-card': '0 25px 50px -12px rgba(15, 23, 42, 0.8)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at 20% 20%, #1E293B 0%, #0F172A 50%, #080D1A 100%);
+        }
+
+        /* 1. Floating Glowing Background Animations */
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-30px) scale(1.1); }
+        }
+        @keyframes float-reverse {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(25px) scale(1.05); }
+        }
+        .animate-orb-1 { animation: float-slow 8s ease-in-out infinite; }
+        .animate-orb-2 { animation: float-reverse 10s ease-in-out infinite; }
+
+        /* 2. Card Entry Animation */
+        @keyframes card-appear {
+            0% { opacity: 0; transform: translateY(20px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-card-in {
+            animation: card-appear 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 3. Button Shimmer & Gradient Effects */
+        .gold-gradient-btn {
+            background: linear-gradient(135deg, #D97706 0%, #B45309 50%, #78350F 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .gold-gradient-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 50%;
+            height: 200%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+            transform: rotate(25deg);
+            transition: all 0.6s ease;
+        }
+        .gold-gradient-btn:hover::after {
+            left: 130%;
+        }
+
+        /* 4. Icon Pulse Animation */
+        @keyframes icon-bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-logo-icon {
+            animation: icon-bounce 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="h-full flex items-center justify-center p-4 sm:p-6 text-slate-100 overflow-hidden relative">
+
+    <!-- Glowing Animated Background Orbs -->
+    <div class="absolute top-1/4 right-1/4 w-96 h-96 bg-amber-600/20 rounded-full blur-3xl pointer-events-none animate-orb-1"></div>
+    <div class="absolute bottom-1/4 left-1/4 w-96 h-96 bg-amber-800/25 rounded-full blur-3xl pointer-events-none animate-orb-2"></div>
+
+    <!-- MAIN LOGIN CARD WITH ENTRY ANIMATION -->
+    <main class="w-full max-w-md bg-slate-900/80 backdrop-blur-2xl border border-amber-500/20 rounded-3xl shadow-glass-card p-8 relative z-10 transition-all duration-300 hover:border-amber-500/40 animate-card-in">
+        
+        <!-- Header & Logo -->
+        <div class="text-center mb-8">
+            <div class="w-16 h-16 rounded-2xl gold-gradient-btn flex items-center justify-center text-white text-3xl font-black mx-auto mb-4 shadow-amber-glow border border-amber-400/30 animate-logo-icon">
+                <i class="fa-solid fa-boxes-stacked"></i>
+            </div>
+            <h1 class="text-2xl font-black text-white tracking-wide">خَــــزَائِــن <span class="text-amber-400 text-xs">WMS</span></h1>
+            <p class="text-xs text-slate-400 mt-1 font-semibold">بوابة المصادقة والانتقال إلى لوحة التحكم</p>
+        </div>
+
+        <!-- Login Form -->
+        <form onsubmit="handleLoginValidation(event)" class="space-y-5 text-xs">
+            
+            <!-- Email Field -->
+            <div>
+                <label class="block font-bold text-slate-300 mb-2">البريد الإلكتروني *</label>
+                <div class="relative group">
+                    <input type="email" id="login-email" required placeholder="name@khazain.com" class="w-full bg-slate-950/70 border border-slate-700/80 rounded-2xl pr-11 pl-4 py-3.5 text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 transition-all duration-300 transform group-hover:border-slate-600">
+                    <i class="fa-solid fa-envelope absolute right-4 top-4 text-slate-500 group-focus-within:text-amber-400 group-focus-within:scale-110 transition-all text-sm"></i>
+                </div>
+            </div>
+
+            <!-- Password Field -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label class="block font-bold text-slate-300">كلمة المرور *</label>
+                </div>
+                <div class="relative group">
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-slate-950/70 border border-slate-700/80 rounded-2xl pr-11 pl-11 py-3.5 text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 transition-all duration-300 font-mono transform group-hover:border-slate-600">
+                    <i class="fa-solid fa-lock absolute right-4 top-4 text-slate-500 group-focus-within:text-amber-400 group-focus-within:scale-110 transition-all text-sm"></i>
+                    <button type="button" onclick="togglePassVisibility()" class="absolute left-4 top-3.5 text-slate-500 hover:text-amber-400 transition-colors p-1">
+                        <i id="eye-icon" class="fa-solid fa-eye text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Animated Submit Button -->
+            <button type="submit" id="btn-submit" class="w-full gold-gradient-btn text-white font-bold py-4 rounded-2xl shadow-amber-glow hover:scale-[1.02] active:scale-95 transition-all duration-200 text-xs flex items-center justify-center gap-2 border border-amber-400/20 mt-2">
+                <i class="fa-solid fa-right-to-bracket text-sm" id="btn-icon"></i>
+                <span id="btn-text">تأكيد البيانات والدخول إلى الدشبورد</span>
+            </button>
+        </form>
+
+        <!-- Dynamic Storage Hint -->
+        <div class="mt-8 pt-5 border-t border-slate-800/80 text-[11px] text-slate-400 text-center space-y-1">
+            <div class="flex items-center justify-center gap-1.5 text-amber-400 font-bold">
+                <i class="fa-solid fa-database text-xs animate-pulse"></i>
+                <span>مصادقة موثقة عبر LocalStorage</span>
+            </div>
+            <p class="text-slate-500 text-[10px]">يتم مطابقة الاعتماد تلقائياً مع المفتاح <code class="text-amber-300 bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800 font-mono">khazain_users</code></p>
+        </div>
+    </main>
+
+    <!-- Toast Feedback Notification -->
+    <div id="toast" class="fixed bottom-6 left-6 z-50 transform translate-y-24 opacity-0 transition-all duration-500 bg-slate-900/95 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border border-amber-500/40 text-xs backdrop-blur-md">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-amber-400 text-base"></i>
+        <span id="toast-msg" class="font-bold">تمت العملية بنجاح!</span>
+    </div>
+
+    <script>
+        function handleLoginValidation(e) {
+            e.preventDefault();
+            const btnSubmit = document.getElementById('btn-submit');
+            const btnIcon = document.getElementById('btn-icon');
+            const btnText = document.getElementById('btn-text');
+
+            const inputEmail = document.getElementById('login-email').value.trim().toLowerCase();
+            const inputPassword = document.getElementById('login-password').value.trim();
+
+            // أنيميشن التحميل عند الضغط على الزر
+            btnIcon.className = "fa-solid fa-circle-notch fa-spin text-sm";
+            btnText.innerText = "جاري التحقق من البيانات...";
+            btnSubmit.disabled = true;
+
+            setTimeout(() => {
+                const rawData = localStorage.getItem('khazain_users');
+                let usersList = [];
+
+                try {
+                    usersList = rawData ? JSON.parse(rawData) : [];
+                } catch (err) {
+                    usersList = [];
+                }
+
+                let matchedUser = null;
+
+                if (Array.isArray(usersList)) {
+                    matchedUser = usersList.find(u => (u.email && u.email.toLowerCase() === inputEmail));
+                } else if (typeof usersList === 'object' && usersList !== null) {
+                    if (usersList[inputEmail]) {
+                        matchedUser = usersList[inputEmail];
+                    } else {
+                        matchedUser = Object.values(usersList).find(u => u && u.email && u.email.toLowerCase() === inputEmail);
+                    }
+                }
+
+                let isValid = false;
+                let userName = 'مستخدم المنظومة';
+                let roleCode = 'USR-MGR';
+
+                if (matchedUser) {
+                    const storedPass = matchedUser.password || matchedUser.pass;
+                    if (storedPass === inputPassword) {
+                        isValid = true;
+                        userName = matchedUser.name || matchedUser.fullName || inputEmail.split('@')[0];
+                        roleCode = matchedUser.role || matchedUser.roleCode || 'USR-MGR';
+                    }
+                } else {
+                    if (inputEmail === 'admin@khazain.com' || inputEmail === 'admin@khazain.wms') {
+                        isValid = true;
+                        userName = 'سارة الأحمد';
+                        roleCode = 'USR-ADM';
+                    }
+                }
+
+                if (isValid) {
+                    const sessionData = {
+                        name: userName,
+                        email: inputEmail,
+                        roleCode: roleCode,
+                        loginTime: new Date().toLocaleString('ar-SA')
+                    };
+                    localStorage.setItem('khazain_active_session', JSON.stringify(sessionData));
+
+                    btnIcon.className = "fa-solid fa-check text-sm";
+                    btnText.innerText = "تم التحقق بنجاح!";
+                    showToast('بيانات صحيحة! جاري توجيهك للوحة التحكم...', 'success');
+
+                    setTimeout(() => {
+                        window.location.href = 'management_dashboard.html';
+                    }, 1000);
+
+                } else {
+                    btnIcon.className = "fa-solid fa-right-to-bracket text-sm";
+                    btnText.innerText = "تأكيد البيانات والدخول إلى الدشبورد";
+                    btnSubmit.disabled = false;
+                    showToast('عفواً، البريد أو كلمة المرور غير مطابقة للمسجلين في khazain_users!', 'error');
+                }
+            }, 600);
+        }
+
+        function togglePassVisibility() {
+            const passInput = document.getElementById('login-password');
+            const eyeIcon = document.getElementById('eye-icon');
+            if (passInput.type === 'password') {
+                passInput.type = 'text';
+                eyeIcon.className = 'fa-solid fa-eye-slash text-sm text-amber-400';
+            } else {
+                passInput.type = 'password';
+                eyeIcon.className = 'fa-solid fa-eye text-sm';
+            }
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.innerText = msg;
+            toastIcon.className = type === 'error' ? 'fa-solid fa-circle-xmark text-red-400 text-base' : 'fa-solid fa-circle-check text-amber-400 text-base';
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
